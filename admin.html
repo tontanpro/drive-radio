@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard - จัดการสถานีวิทยุ AetherRadio</title>
+  <link rel="stylesheet" href="styles.css">
+  
+  <style>
+    /* สไตล์เพิ่มเติมสำหรับหน้าแอดมิน */
+    .admin-container {
+      width: 100%;
+      max-width: 1100px;
+      margin: 20px auto;
+      background: var(--glass-bg);
+      backdrop-filter: blur(25px);
+      -webkit-backdrop-filter: blur(25px);
+      border: 1px solid var(--glass-border);
+      border-radius: 24px;
+      padding: 30px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+      z-index: 1;
+    }
+
+    .admin-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 30px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      padding-bottom: 15px;
+    }
+
+    .admin-title {
+      font-size: 1.8rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, #00f0ff 0%, #bd00ff 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .back-btn {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: #fff;
+      padding: 8px 18px;
+      border-radius: 12px;
+      cursor: pointer;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.9rem;
+      transition: var(--transition-smooth);
+    }
+
+    .back-btn:hover {
+      background: rgba(255, 255, 255, 0.15);
+      border-color: rgba(255, 255, 255, 0.2);
+    }
+
+    /* สกรีนแบ่งครึ่งการทำงาน */
+    .admin-grid {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 30px;
+    }
+
+    @media (max-width: 900px) {
+      .admin-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* ฟอร์มและอินพุต */
+    .form-panel {
+      background: rgba(0, 0, 0, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.04);
+      border-radius: 18px;
+      padding: 20px;
+      align-self: start;
+    }
+
+    .form-panel h3 {
+      font-size: 1.2rem;
+      margin-bottom: 20px;
+      color: var(--accent-neon-blue);
+      border-left: 3px solid var(--accent-neon-blue);
+      padding-left: 10px;
+    }
+
+    .form-group {
+      margin-bottom: 15px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+      font-weight: 500;
+    }
+
+    .form-control {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 10px;
+      padding: 10px 14px;
+      color: #fff;
+      font-family: inherit;
+      font-size: 0.9rem;
+      outline: none;
+      transition: var(--transition-smooth);
+    }
+
+    .form-control:focus {
+      border-color: var(--accent-neon-blue);
+      box-shadow: 0 0 10px var(--accent-glow-blue);
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .radio-group {
+      display: flex;
+      gap: 15px;
+      margin-top: 5px;
+    }
+
+    .radio-label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+    }
+
+    .radio-label input {
+      accent-color: var(--accent-neon-blue);
+    }
+
+    .btn-submit {
+      width: 100%;
+      padding: 12px;
+      border-radius: 10px;
+      border: none;
+      background: linear-gradient(135deg, var(--accent-neon-blue), var(--accent-neon-purple));
+      color: #fff;
+      font-weight: 700;
+      cursor: pointer;
+      transition: var(--transition-smooth);
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+      margin-top: 10px;
+    }
+
+    .btn-submit:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(0, 240, 255, 0.3);
+    }
+
+    .btn-cancel {
+      width: 100%;
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: transparent;
+      color: var(--text-secondary);
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 8px;
+      transition: var(--transition-smooth);
+    }
+
+    .btn-cancel:hover {
+      background: rgba(255, 255, 255, 0.05);
+      color: #fff;
+    }
+
+    /* ตารางรายการเพลง */
+    .table-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+
+    .tracks-list {
+      max-height: 480px;
+      overflow-y: auto;
+      padding-right: 5px;
+    }
+
+    .track-item-card {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      padding: 12px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      margin-bottom: 10px;
+      transition: var(--transition-smooth);
+    }
+
+    .track-item-card:hover {
+      background: rgba(255, 255, 255, 0.04);
+      border-color: rgba(255, 255, 255, 0.08);
+    }
+
+    .track-card-cover {
+      width: 50px;
+      height: 50px;
+      border-radius: 8px;
+      background-size: cover;
+      background-position: center;
+    }
+
+    .track-card-info {
+      flex-grow: 1;
+      min-width: 0;
+    }
+
+    .track-card-title {
+      font-weight: 600;
+      font-size: 0.95rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-bottom: 2px;
+    }
+
+    .track-card-artist {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+    }
+
+    .track-card-meta {
+      font-size: 0.75rem;
+      margin-top: 4px;
+      display: flex;
+      gap: 8px;
+    }
+
+    .meta-badge {
+      padding: 1px 6px;
+      border-radius: 4px;
+    }
+
+    .meta-badge-drive {
+      background: rgba(16, 185, 129, 0.1);
+      color: #10b981;
+      border: 1px solid rgba(16, 185, 129, 0.2);
+    }
+
+    .meta-badge-direct {
+      background: rgba(99, 102, 241, 0.1);
+      color: #6366f1;
+      border: 1px solid rgba(99, 102, 241, 0.2);
+    }
+
+    .action-buttons {
+      display: flex;
+      gap: 6px;
+    }
+
+    .btn-action {
+      border: none;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: var(--transition-smooth);
+    }
+
+    .btn-edit {
+      background: rgba(0, 240, 255, 0.15);
+      color: var(--accent-neon-blue);
+    }
+
+    .btn-edit:hover {
+      background: var(--accent-neon-blue);
+      color: #000;
+    }
+
+    .btn-delete {
+      background: rgba(239, 68, 68, 0.15);
+      color: #ef4444;
+    }
+
+    .btn-delete:hover {
+      background: #ef4444;
+      color: #fff;
+    }
+
+    /* ปุ่มเซฟใหญ่ */
+    .save-bar {
+      display: flex;
+      gap: 15px;
+      margin-top: 15px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      padding-top: 20px;
+    }
+
+    .btn-save-disk {
+      flex: 1;
+      background: linear-gradient(135deg, #10b981, #059669);
+      border: none;
+      color: #fff;
+      padding: 12px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 1rem;
+      cursor: pointer;
+      box-shadow: 0 5px 15px rgba(16, 185, 129, 0.2);
+      transition: var(--transition-smooth);
+    }
+
+    .btn-save-disk:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(16, 185, 129, 0.35);
+    }
+
+    .btn-export-code {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: #fff;
+      padding: 12px 20px;
+      border-radius: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition-smooth);
+    }
+
+    .btn-export-code:hover {
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+    .extractor-notice {
+      font-size: 0.72rem;
+      color: #10b981;
+      margin-top: 4px;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="admin-container">
+    
+    <header class="admin-header">
+      <div>
+        <h1 class="admin-title">📻 AetherRadio Settings</h1>
+        <p style="font-size: 0.85rem; color: var(--text-secondary); margin-top: 4px;">หน้าจัดการสถานีวิทยุออนไลน์และคลังเพลง</p>
+      </div>
+      <a href="index.html" class="back-btn">⬅️ กลับไปหน้าฟังเพลง</a>
+    </header>
+
+    <div class="admin-grid">
+      
+      <!-- ซีกซ้าย: รายการเพลงที่มีอยู่ในเพลย์ลิสต์ -->
+      <section class="table-panel">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+          <h2 style="font-size: 1.25rem; font-weight: 700;">รายการเพลงปัจจุบัน (<span id="tracks-count">0</span>)</h2>
+        </div>
+
+        <div id="tracks-list" class="tracks-list">
+          <!-- โหลดการ์ดเพลงอัตโนมัติ -->
+          <div style="text-align: center; color: var(--text-muted); padding: 30px;">กำลังโหลดคลังเพลง...</div>
+        </div>
+
+        <!-- แถบปุ่มบันทึก -->
+        <div class="save-bar">
+          <button id="btn-save-disk" class="btn-save-disk">💾 บันทึกการเปลี่ยนแปลงทั้งหมด</button>
+          <button id="btn-export-code" class="btn-export-code" title="คัดลอกโค้ด JSON ไปใช้วางทับไฟล์เองได้">📋 ก๊อปปี้โค้ด JSON</button>
+        </div>
+      </section>
+
+      <!-- ซีกขวา: ฟอร์ม เพิ่ม/แก้ไขเพลง -->
+      <section class="form-panel">
+        <h3 id="form-title">➕ เพิ่มเพลงใหม่</h3>
+        
+        <form id="track-form">
+          <div class="form-group">
+            <label for="track-title-input">ชื่อเพลง *</label>
+            <input type="text" id="track-title-input" class="form-control" placeholder="เช่น Neon Dreams" required>
+          </div>
+
+          <div class="form-group">
+            <label for="track-artist-input">ชื่อศิลปิน / แหล่งที่มา *</label>
+            <input type="text" id="track-artist-input" class="form-control" placeholder="เช่น SoundHelix" required>
+          </div>
+
+          <div class="form-group">
+            <label>ประเภทแหล่งเสียง *</label>
+            <div class="radio-group">
+              <label class="radio-label">
+                <input type="radio" name="track-type" value="drive" id="type-drive" checked>
+                Google Drive
+              </label>
+              <label class="radio-label">
+                <input type="radio" name="track-type" value="direct" id="type-direct">
+                ลิงก์ตรง (MP3 / Direct Link)
+              </label>
+            </div>
+          </div>
+
+          <!-- กล่องใส่ลิงก์ Google Drive โดยเฉพาะสำหรับดึง ID -->
+          <div class="form-group" id="gdrive-extractor-group">
+            <label for="gdrive-link-input" style="color: var(--accent-neon-blue);">วางลิงก์แชร์จาก Google Drive (ระบบจะช่วยดึง ID ให้อัตโนมัติ)</label>
+            <input type="text" id="gdrive-link-input" class="form-control" placeholder="เช่น https://drive.google.com/file/d/1A2B3C.../view?usp=sharing">
+            <div id="extractor-notice" class="extractor-notice">✓ ตรวจพบลิงก์ Google Drive และดึง File ID ใส่ช่องถัดไปให้แล้ว!</div>
+          </div>
+
+          <!-- ช่องใส่ File ID หรือ Direct URL จริง -->
+          <div class="form-group">
+            <label id="source-input-label" for="track-source-input">Google Drive File ID *</label>
+            <input type="text" id="track-source-input" class="form-control" placeholder="เช่น 1A2B3C4D5E6F7G8H9I0J" required>
+          </div>
+
+          <div class="form-group">
+            <label for="track-duration-input">ความยาวเพลง (ระบุเป็น วินาที) *</label>
+            <input type="number" id="track-duration-input" class="form-control" min="5" placeholder="เช่น 180 (หมายถึง 3 นาที)" required>
+          </div>
+
+          <div class="form-group">
+            <label for="track-cover-input">URL ภาพหน้าปก (ถ้ามี)</label>
+            <input type="text" id="track-cover-input" class="form-control" placeholder="เช่น https://images.unsplash.com/...">
+          </div>
+
+          <button type="submit" class="btn-submit" id="btn-submit-text">เพิ่มเข้าคลังเพลง</button>
+          <button type="button" id="btn-cancel-edit" class="btn-cancel" style="display: none;">ยกเลิกการแก้ไข</button>
+        </form>
+      </section>
+
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      let playlist = [];
+      let editingIndex = -1; // -1 แปลว่ากำลังเป็นโหมดเพิ่มเพลง
+
+      // DOM Elements
+      const tracksListContainer = document.getElementById("tracks-list");
+      const tracksCountElement = document.getElementById("tracks-count");
+      
+      const trackForm = document.getElementById("track-form");
+      const formTitle = document.getElementById("form-title");
+      const btnSubmitText = document.getElementById("btn-submit-text");
+      const btnCancelEdit = document.getElementById("btn-cancel-edit");
+      
+      const titleInput = document.getElementById("track-title-input");
+      const artistInput = document.getElementById("track-artist-input");
+      const sourceInput = document.getElementById("track-source-input");
+      const sourceInputLabel = document.getElementById("source-input-label");
+      const durationInput = document.getElementById("track-duration-input");
+      const coverInput = document.getElementById("track-cover-input");
+      
+      const gdriveLinkInput = document.getElementById("gdrive-link-input");
+      const extractorNotice = document.getElementById("extractor-notice");
+      const gdriveExtractorGroup = document.getElementById("gdrive-extractor-group");
+      
+      const btnSaveDisk = document.getElementById("btn-save-disk");
+      const btnExportCode = document.getElementById("btn-export-code");
+
+      // === ดึงข้อมูลเริ่มต้น ===
+      
+      /**
+       * โหลดเพลย์ลิสต์ผ่าน API
+       */
+      function loadPlaylist() {
+        fetch("/api/playlist")
+          .then(res => {
+            if (!res.ok) throw new Error("ไม่สามารถโหลดผ่าน API ได้");
+            return res.json();
+          })
+          .then(data => {
+            playlist = data;
+            renderTracks();
+          })
+          .catch(err => {
+            console.warn("ไม่สามารถติดต่อ API หลังบ้านได้ (อาจเป็นเพราะรันแบบไฟล์ธรรมดา) กำลังสลับไปใช้ LocalStorage:", err);
+            
+            // โหลดจาก LocalStorage ถ้าไม่มีให้ใช้ตัวเริ่มต้น
+            const localData = localStorage.getItem("aether_playlist");
+            if (localData) {
+              playlist = JSON.parse(localData);
+            } else {
+              // โหลดจากระบบสำรอง (ในที่นี้เขียน Hardcode เดโมไว้)
+              playlist = [
+                {
+                  "title": "Aetherial Echoes (Demo 1)",
+                  "artist": "SoundHelix",
+                  "type": "direct",
+                  "url": "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3",
+                  "duration": 372,
+                  "cover": "https://images.unsplash.com/photo-1614613535308-eb5fbd3d2c17?w=500&q=80"
+                },
+                {
+                  "title": "Synthwave Journey (Demo 2)",
+                  "artist": "SoundHelix",
+                  "type": "direct",
+                  "url": "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3",
+                  "duration": 425,
+                  "cover": "https://images.unsplash.com/photo-1508700115892-45ecd05ae2ad?w=500&q=80"
+                }
+              ];
+            }
+            renderTracks();
+          });
+      }
+
+      // === ควบคุมฟิลด์ข้อมูลตามสวิตช์วิทยุ ===
+      const typeRadioButtons = document.querySelectorAll('input[name="track-type"]');
+      typeRadioButtons.forEach(radio => {
+        radio.addEventListener("change", (e) => {
+          const type = e.target.value;
+          if (type === "drive") {
+            sourceInputLabel.textContent = "Google Drive File ID *";
+            sourceInput.placeholder = "เช่น 1A2B3C4D5E6F7G8H9I0J";
+            gdriveExtractorGroup.style.display = "block";
+          } else {
+            sourceInputLabel.textContent = "Direct URL (ลิ้งค์ไฟล์เสียงตรง) *";
+            sourceInput.placeholder = "เช่น https://example.com/song.mp3";
+            gdriveExtractorGroup.style.display = "none";
+            gdriveLinkInput.value = "";
+            extractorNotice.style.display = "none";
+          }
+        });
+      });
+
+      // === ตัวแกะลิงก์ Google Drive อัตโนมัติ (Regex) ===
+      gdriveLinkInput.addEventListener("input", (e) => {
+        const urlVal = e.target.value.trim();
+        if (urlVal === "") {
+          extractorNotice.style.display = "none";
+          return;
+        }
+
+        // Regex สองแพทเทิร์น สำหรับจับคู่ Google Drive File ID
+        // 1. /d/FILE_ID/...
+        // 2. id=FILE_ID
+        const idRegex1 = /\/d\/([a-zA-Z0-9_-]{25,50})/;
+        const idRegex2 = /[?&]id=([a-zA-Z0-9_-]{25,50})/;
+
+        let extractedId = "";
+        const match1 = urlVal.match(idRegex1);
+        if (match1 && match1[1]) {
+          extractedId = match1[1];
+        } else {
+          const match2 = urlVal.match(idRegex2);
+          if (match2 && match2[1]) {
+            extractedId = match2[1];
+          }
+        }
+
+        if (extractedId) {
+          sourceInput.value = extractedId;
+          document.getElementById("type-drive").checked = true;
+          // ทริกเกอร์เปลี่ยนสลักช่องอินพุตด้านข้างด้วย
+          document.getElementById("type-drive").dispatchEvent(new Event("change"));
+          extractorNotice.style.display = "block";
+        } else {
+          extractorNotice.style.display = "none";
+        }
+      });
+
+      // === เรนเดอร์การ์ดรายการเพลง ===
+      function renderTracks() {
+        tracksListContainer.innerHTML = "";
+        tracksCountElement.textContent = playlist.length;
+
+        if (playlist.length === 0) {
+          tracksListContainer.innerHTML = `
+            <div style="text-align: center; color: var(--text-muted); padding: 40px 10px;">
+              📭 ยังไม่มีเพลงอยู่ในคลังเพลง กรุณากรอกข้อมูลทางขวาเพื่อเพิ่มเพลง
+            </div>
+          `;
+          return;
+        }
+
+        playlist.forEach((track, index) => {
+          const defaultCover = "https://images.unsplash.com/photo-1619983081563-430f63602796?w=500&q=80";
+          const coverImg = track.cover || defaultCover;
+          
+          const card = document.createElement("div");
+          card.className = "track-item-card";
+          
+          const durationStr = formatDuration(track.duration);
+          const badgeText = track.type === "drive" ? "G-Drive" : "Direct Link";
+          const badgeClass = track.type === "drive" ? "meta-badge-drive" : "meta-badge-direct";
+
+          card.innerHTML = `
+            <div class="track-card-cover" style="background-image: url('${coverImg}')"></div>
+            <div class="track-card-info">
+              <div class="track-card-title">${track.title}</div>
+              <div class="track-card-artist">${track.artist}</div>
+              <div class="track-card-meta">
+                <span class="meta-badge ${badgeClass}">${badgeText}</span>
+                <span style="color: var(--text-muted)">⏱️ ${durationStr}</span>
+              </div>
+            </div>
+            <div class="action-buttons">
+              <button class="btn-action btn-edit" data-index="${index}">แก้ไข</button>
+              <button class="btn-action btn-delete" data-index="${index}">ลบ</button>
+            </div>
+          `;
+
+          // ปุ่มแก้ไข
+          card.querySelector(".btn-edit").addEventListener("click", () => {
+            editTrack(index);
+          });
+
+          // ปุ่มลบ
+          card.querySelector(".btn-delete").addEventListener("click", () => {
+            deleteTrack(index);
+          });
+
+          tracksListContainer.appendChild(card);
+        });
+      }
+
+      function formatDuration(sec) {
+        const minutes = Math.floor(sec / 60);
+        const seconds = Math.floor(sec % 60);
+        return `${minutes}:${seconds < 10 ? "0" : ""}${seconds}`;
+      }
+
+      // === ระบบแก้ไข/ลบ และส่งฟอร์มข้อมูล ===
+
+      function editTrack(index) {
+        editingIndex = index;
+        const track = playlist[index];
+
+        titleInput.value = track.title;
+        artistInput.value = track.artist;
+        durationInput.value = track.duration;
+        coverInput.value = track.cover || "";
+
+        // สลับประเภทประเภทแหล่งที่มา
+        if (track.type === "drive") {
+          document.getElementById("type-drive").checked = true;
+          sourceInput.value = track.id;
+          document.getElementById("type-drive").dispatchEvent(new Event("change"));
+        } else {
+          document.getElementById("type-direct").checked = true;
+          sourceInput.value = track.url;
+          document.getElementById("type-direct").dispatchEvent(new Event("change"));
+        }
+
+        formTitle.textContent = `📝 แก้ไขข้อมูลเพลง #${index + 1}`;
+        btnSubmitText.textContent = "ยืนยันการแก้ไข";
+        btnCancelEdit.style.display = "block";
+        
+        // เลื่อนฟอร์มมาด้านสายตา
+        document.querySelector(".form-panel").scrollIntoView({ behavior: "smooth" });
+      }
+
+      function deleteTrack(index) {
+        const track = playlist[index];
+        if (confirm(`คุณต้องการลบเพลง "${track.title}" ออกจากวิทยุใช่หรือไม่?`)) {
+          playlist.splice(index, 1);
+          renderTracks();
+          
+          // บันทึกลง LocalStorage อัตโนมัติเผื่อทำเว็บ Static
+          localStorage.setItem("aether_playlist", JSON.stringify(playlist));
+          
+          if (editingIndex === index) {
+            cancelEditing();
+          }
+        }
+      }
+
+      function cancelEditing() {
+        editingIndex = -1;
+        trackForm.reset();
+        
+        document.getElementById("type-drive").checked = true;
+        document.getElementById("type-drive").dispatchEvent(new Event("change"));
+        
+        formTitle.textContent = "➕ เพิ่มเพลงใหม่";
+        btnSubmitText.textContent = "เพิ่มเข้าคลังเพลง";
+        btnCancelEdit.style.display = "none";
+        extractorNotice.style.display = "none";
+      }
+
+      btnCancelEdit.addEventListener("click", cancelEditing);
+
+      // ฟอร์มส่งข้อมูล (เพิ่มหรือเซฟการแก้ไข)
+      trackForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+
+        const titleVal = titleInput.value.trim();
+        const artistVal = artistInput.value.trim();
+        const sourceVal = sourceInput.value.trim();
+        const durationVal = parseInt(durationInput.value);
+        const coverVal = coverInput.value.trim();
+        const typeVal = document.querySelector('input[name="track-type"]:checked').value;
+
+        // ประกอบโครงสร้างออบเจกต์เพลง
+        const newTrack = {
+          title: titleVal,
+          artist: artistVal,
+          type: typeVal,
+          duration: durationVal,
+          cover: coverVal
+        };
+
+        if (typeVal === "drive") {
+          newTrack.id = sourceVal;
+        } else {
+          newTrack.url = sourceVal;
+        }
+
+        if (editingIndex > -1) {
+          // แทนที่ตัวเก่า
+          playlist[editingIndex] = newTrack;
+        } else {
+          // เพิ่มเพลงใหม่ต่อท้าย
+          playlist.push(newTrack);
+        }
+
+        // เคลียร์ฟอร์ม
+        cancelEditing();
+        
+        // เรนเดอร์การแสดงผล
+        renderTracks();
+        
+        // บันทึกลง LocalStorage เผื่อไว้เสมอ
+        localStorage.setItem("aether_playlist", JSON.stringify(playlist));
+      });
+
+      // === บันทึกไฟล์ลงเซิร์ฟเวอร์ดิสก์จริง ===
+      
+      btnSaveDisk.addEventListener("click", () => {
+        btnSaveDisk.textContent = "⏳ กำลังเซฟ...";
+        btnSaveDisk.disabled = true;
+
+        fetch("/api/playlist", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify(playlist)
+        })
+        .then(res => {
+          if (!res.ok) throw new Error("ไม่สามารถเซฟข้อมูลได้");
+          return res.json();
+        })
+        .then(resData => {
+          if (resData.success) {
+            alert("💾 บันทึกข้อมูลวิทยุลงดิสก์ที่ playlist.json สำเร็จเรียบร้อยแล้ว!\nเพลงจะอัปเดตไปที่หน้าฟังเพลงวิทยุทันทีครับ");
+          } else {
+            alert("❌ เกิดข้อผิดพลาดจากเซิร์ฟเวอร์: " + resData.error);
+          }
+        })
+        .catch(err => {
+          console.error(err);
+          // หากเกิดปัญหาเนื่องจากใช้งานใน Static Host (เช่นเปิดจากไฟล์ตรงๆ ไม่มี Node backend)
+          alert("📡 ไม่พบหลังบ้าน (Node.js Server) หรือใช้งานบนโฮสติ้งแบบ Static จึงบันทึกตรงลงเครื่องไม่ได้\n\nระบบจะทำการเซฟไว้ในความจำเบราว์เซอร์ (LocalStorage) ของคุณชั่วคราวแทนครับ\n\n(คุณสามารถกดปุ่ม 'ก๊อปปี้โค้ด JSON' ถัดไป เพื่อเอาโค้ดไปวางทับไฟล์ playlist.json ด้วยตนเองได้)");
+        })
+        .finally(() => {
+          btnSaveDisk.textContent = "💾 บันทึกการเปลี่ยนแปลงทั้งหมด";
+          btnSaveDisk.disabled = false;
+        });
+      });
+
+      // === ปุ่มก๊อปปี้โค้ด JSON ===
+      btnExportCode.addEventListener("click", () => {
+        const jsonCode = JSON.stringify(playlist, null, 2);
+        
+        navigator.clipboard.writeText(jsonCode)
+          .then(() => {
+            alert("📋 คัดลอกโค้ดเพลย์ลิสต์ (JSON) ลงคลิปบอร์ดแล้ว!\n\nคุณสามารถนำไปเปิดไฟล์ 'playlist.json' ในโปรเจกต์ ลบโค้ดเดิมทั้งหมด แล้ววางแทนที่เพื่ออัปเดตแบบแมนนวลได้ทันที");
+          })
+          .catch(err => {
+            console.error("ก๊อปปี้ไม่สำเร็จ:", err);
+            // แสดงกรณีเบราว์เซอร์ไม่รองรับ API
+            alert("ไม่สามารถคัดลอกอัตโนมัติได้ โปรดคัดลอกโค้ดนี้แมนนวล:\n\n" + jsonCode);
+          });
+      });
+
+      // โหลดเพลงครั้งแรก
+      loadPlaylist();
+    });
+  </script>
+</body>
+</html>

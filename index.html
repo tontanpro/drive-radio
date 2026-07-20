@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  
+  <!-- SEO Elements -->
+  <title>AetherRadio FM - สถานีวิทยุออนไลน์ 24 ชม. จาก Google Drive</title>
+  <meta name="description" content="ฟังเพลงเพราะๆ ตลอด 24 ชั่วโมงจากสถานีวิทยุออนไลน์ซิงค์เวลาจริง เชื่อมต่อกับคลังเพลงบน Google Drive ในธีม Glassmorphism ล้ำสมัย">
+  <meta name="keywords" content="วิทยุออนไลน์, Google Drive Radio, Online Radio, HTML5 Web Audio, Audio Player, Glassmorphism CSS">
+  <meta name="author" content="Antigravity Web Studio">
+  
+  <!-- CSS Stylesheet -->
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- Tune-In Greeting Overlay (Autoplay Bypass) -->
+  <div id="tunein-overlay" class="tunein-overlay">
+    <div class="tunein-logo">AETHER RADIO</div>
+    <p class="tunein-desc">
+      ยินดีต้อนรับสู่ระบบวิทยุออนไลน์ 24 ชม.<br>
+      เราพร้อมสตรีมเพลงสดๆ จาก Google Drive ซิงค์เวลาเดียวกันทั่วโลกให้คุณได้ฟังแล้ว
+    </p>
+    <button id="tunein-btn" class="tunein-btn">Tune In / ฟังสถานีสด</button>
+  </div>
+
+  <!-- Main App Container -->
+  <main class="app-container" id="radio-station-app">
+    
+    <!-- Left Panel: Radio Receiver / Player -->
+    <section class="player-section" aria-label="เครื่องรับฟังวิทยุ">
+      
+      <!-- Badges Info -->
+      <div class="status-badge-container" style="display: flex; justify-content: space-between; width: 100%; align-items: center;">
+        <div style="display: flex; gap: 12px;">
+          <div id="live-badge" class="badge badge-live">
+            <span class="dot"></span>
+            <span>ON AIR</span>
+          </div>
+          <div id="mode-badge" class="badge badge-mode">
+            24h Live Stream
+          </div>
+        </div>
+        <a href="admin.html" style="text-decoration: none; font-size: 0.75rem; font-weight: 600; color: var(--accent-neon-blue); padding: 5px 12px; border-radius: 8px; border: 1px solid rgba(0, 240, 255, 0.2); background: rgba(0, 240, 255, 0.05); transition: var(--transition-smooth);" onmouseover="this.style.background='rgba(0, 240, 255, 0.15)'; this.style.borderColor='var(--accent-neon-blue)';" onmouseout="this.style.background='rgba(0, 240, 255, 0.05)'; this.style.borderColor='rgba(0, 240, 255, 0.2)';">⚙️ ตั้งค่าเพลง</a>
+      </div>
+
+      <!-- Realtime Audio Visualizer -->
+      <div class="visualizer-container">
+        <canvas id="visualizer-canvas" class="visualizer-canvas"></canvas>
+      </div>
+
+      <!-- Spinning Vinyl Record -->
+      <div class="vinyl-container">
+        <div id="vinyl-outer" class="vinyl-outer vinyl-spin vinyl-spin-paused">
+          <div id="vinyl-inner" class="vinyl-inner"></div>
+          <div class="vinyl-center-pin"></div>
+        </div>
+      </div>
+
+      <!-- Track Information -->
+      <div class="track-info">
+        <h1 id="track-title" class="track-title">กำลังโหลดวิทยุ...</h1>
+        <p id="track-artist" class="track-artist">โปรดรอสักครู่</p>
+      </div>
+
+      <!-- Player Controls -->
+      <div class="controls-container">
+        
+        <!-- Large Play / Pause Button -->
+        <div class="play-btn-wrapper">
+          <button id="main-play-btn" class="main-play-btn" aria-label="ปุ่มเล่นหรือหยุดเสียง">
+            <!-- Play SVG Icon -->
+            <svg id="play-icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+              <path d="M8 5v14l11-7z"/>
+            </svg>
+            <!-- Pause SVG Icon -->
+            <svg id="pause-icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" style="display: none;">
+              <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>
+            </svg>
+          </button>
+        </div>
+
+        <!-- Volume Control Slider -->
+        <div class="volume-container">
+          <span id="volume-icon" class="volume-icon" title="ปิดเสียง/เปิดเสียง" aria-hidden="true">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            </svg>
+          </span>
+          <input type="range" id="volume-slider" class="volume-slider" min="0" max="1" step="0.05" value="0.8" aria-label="แถบปรับความดังเสียง">
+        </div>
+
+        <!-- Mode Selector Switcher -->
+        <div class="mode-toggle-container">
+          <button id="mode-live" class="mode-btn active" title="ฟังเพลงสดแบบซิงค์เวลาเดียวกันทั่วโลก">
+            📡 วิทยุสด 24 ชม.
+          </button>
+          <button id="mode-interactive" class="mode-btn" title="เปลี่ยนเป็นเครื่องเล่นส่วนตัว เลือกเพลงได้เอง">
+            🎧 ฟังส่วนตัว
+          </button>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- Right Panel: Station Playlist -->
+    <section class="playlist-section" aria-label="รายการเพลงประจำสถานี">
+      <div class="playlist-header">
+        <h2 class="playlist-title">
+          <span>รายการเพลงวิทยุ</span>
+          <span id="playlist-count" class="playlist-count">(...)</span>
+        </h2>
+      </div>
+
+      <!-- Playlist Items Wrapper -->
+      <div id="playlist-items" class="playlist-items">
+        <!-- Will be dynamically populated by JS -->
+      </div>
+
+      <!-- How to Add Music from Google Drive Card -->
+      <div class="instructions-card">
+        <h4>วิธีการใส่เพลงของคุณเอง</h4>
+        <ol>
+          <li>อัปโหลดเพลงลง Google Drive และกดแชร์เป็น <b>"ทุกคนที่มีลิงก์มีสิทธิ์อ่าน"</b></li>
+          <li>ก๊อปปี้ไอดีไฟล์เสียง (File ID) เช่น จากลิ้งค์แชร์:
+            <br><small style="color: var(--text-muted);">.../file/d/<b>1A2B3C...</b>/view</small>
+          </li>
+          <li>เปิดไฟล์ <code>playlist.js</code> และเพิ่มออบเจกต์เพลงใหม่</li>
+          <li>ระบุ ID เพลงในช่อง <code>id</code> ตั้ง <code>type: "drive"</code> และกำหนดความยาวของเพลงจริงในช่อง <code>duration</code> (เป็นวินาที)</li>
+        </ol>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- JS Modules -->
+  <script src="app.js"></script>
+</body>
+</html>
